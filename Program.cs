@@ -2,6 +2,12 @@
 {
     class Program
     {
+        // Fixed-capacity arrays to store recorded practice sessions.
+        const int MaxSessions = 50;
+        static string[] sessionExercises = new string[MaxSessions];
+        static double[] sessionDurations = new double[MaxSessions];
+        static int sessionCount = 0;
+
         static void Main(string[] args)
         {
             bool isRunning = true;
@@ -244,11 +250,77 @@
             Console.WriteLine($"Total beats for {durationMinutes:0.##} minute(s) at {bpm:0.##} BPM: {totalBeats:F2}");
         }
 
-        // Section 2: Practice Session Tracker (placeholder)
+        // Section 2: Practice Session Tracker
         static void RunPracticeSessionTracker()
         {
+            bool inSubmenu = true;
+
+            while (inSubmenu)
+            {
+                Console.WriteLine();
+                Console.WriteLine("------------------------------------");
+                Console.WriteLine("      PRACTICE SESSION TRACKER      ");
+                Console.WriteLine("------------------------------------");
+                Console.WriteLine("1) Record Practice Session");
+                Console.WriteLine("2) View Recorded Sessions");
+                Console.WriteLine("0) Back to Main Menu");
+                Console.WriteLine("------------------------------------");
+
+                int choice = ReadIntInRange("Select an option (0-2): ", 0, 2);
+
+                switch (choice)
+                {
+                    case 1:
+                        RecordPracticeSession();
+                        break;
+                    case 2:
+                        DisplayRecordedSessions();
+                        break;
+                    case 0:
+                        inSubmenu = false;
+                        break;
+                }
+            }
+        }
+
+        // Records a single practice session into the session arrays.
+        static void RecordPracticeSession()
+        {
             Console.WriteLine();
-            Console.WriteLine("Practice Session Tracker is not implemented yet.");
+            Console.WriteLine("--- Record Practice Session ---");
+
+            if (sessionCount >= MaxSessions)
+            {
+                Console.WriteLine($"Session storage is full (maximum {MaxSessions} sessions). Cannot add more sessions.");
+                return;
+            }
+
+            string exerciseName = ReadNonEmptyString("Enter exercise name: ");
+            double durationMinutes = ReadPositiveDouble("Enter practice duration in minutes: ");
+
+            sessionExercises[sessionCount] = exerciseName;
+            sessionDurations[sessionCount] = durationMinutes;
+            sessionCount++;
+
+            Console.WriteLine($"Session recorded ({sessionCount}/{MaxSessions}): {exerciseName} - {durationMinutes:0.##} minute(s).");
+        }
+
+        // Displays all recorded practice sessions.
+        static void DisplayRecordedSessions()
+        {
+            Console.WriteLine();
+            Console.WriteLine("--- Recorded Practice Sessions ---");
+
+            if (sessionCount == 0)
+            {
+                Console.WriteLine("No practice sessions recorded yet.");
+                return;
+            }
+
+            for (int i = 0; i < sessionCount; i++)
+            {
+                Console.WriteLine($"{i + 1}) {sessionExercises[i]} - {sessionDurations[i]:0.##} minute(s)");
+            }
         }
 
         // Section 3: Practice Statistics (placeholder)
