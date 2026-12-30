@@ -144,11 +144,104 @@
             }
         }
 
-        // Section 1: Tempo Calculator (placeholder)
+        // Section 1: Tempo Calculator
         static void RunTempoCalculator()
         {
+            bool inSubmenu = true;
+
+            while (inSubmenu)
+            {
+                Console.WriteLine();
+                Console.WriteLine("------------------------------------");
+                Console.WriteLine("          TEMPO CALCULATOR          ");
+                Console.WriteLine("------------------------------------");
+                Console.WriteLine("1) Tempo Subdivision Converter");
+                Console.WriteLine("2) BPM to Milliseconds");
+                Console.WriteLine("3) Total Beats Calculator");
+                Console.WriteLine("0) Back to Main Menu");
+                Console.WriteLine("------------------------------------");
+
+                int choice = ReadIntInRange("Select an option (0-3): ", 0, 3);
+
+                switch (choice)
+                {
+                    case 1:
+                        RunTempoSubdivisionConverter();
+                        break;
+                    case 2:
+                        RunBpmToMilliseconds();
+                        break;
+                    case 3:
+                        RunTotalBeatsCalculator();
+                        break;
+                    case 0:
+                        inSubmenu = false;
+                        break;
+                }
+            }
+        }
+
+        // Converts a reference BPM (10-200) across common note subdivisions.
+        static void RunTempoSubdivisionConverter()
+        {
+            string[] noteNames =
+            {
+                "Half note",
+                "Quarter note",
+                "Eighth note",
+                "Eighth-note triplet",
+                "Sixteenth note"
+            };
+
+            // Number of subdivisions per quarter-note beat.
+            double[] noteMultipliers = { 0.5, 1.0, 2.0, 3.0, 4.0 };
+
             Console.WriteLine();
-            Console.WriteLine("Tempo Calculator is not implemented yet.");
+            Console.WriteLine("--- Tempo Subdivision Converter ---");
+            double inputBpm = ReadDoubleInRange("Enter BPM (10-200): ", 10, 200);
+
+            Console.WriteLine("Select reference note value:");
+            for (int i = 0; i < noteNames.Length; i++)
+            {
+                Console.WriteLine($"{i + 1}) {noteNames[i]}");
+            }
+
+            int noteChoice = ReadIntInRange("Reference note (1-5): ", 1, noteNames.Length);
+            int selectedIndex = noteChoice - 1;
+
+            // Convert the input tempo to the equivalent quarter-note BPM first.
+            double quarterNoteBpm = inputBpm / noteMultipliers[selectedIndex];
+
+            Console.WriteLine();
+            Console.WriteLine($"Equivalent tempos for {inputBpm:0.##} BPM ({noteNames[selectedIndex]}):");
+            for (int i = 0; i < noteNames.Length; i++)
+            {
+                double equivalentBpm = quarterNoteBpm * noteMultipliers[i];
+                Console.WriteLine($"- {noteNames[i]}: {equivalentBpm:F2} BPM");
+            }
+        }
+
+        // Calculates milliseconds per beat using 60000 / BPM.
+        static void RunBpmToMilliseconds()
+        {
+            Console.WriteLine();
+            Console.WriteLine("--- BPM to Milliseconds ---");
+            double bpm = ReadPositiveDouble("Enter BPM: ");
+            double milliseconds = 60000.0 / bpm;
+
+            Console.WriteLine($"At {bpm:0.##} BPM, one beat is {milliseconds:F2} ms.");
+        }
+
+        // Calculates total beats as BPM multiplied by duration in minutes.
+        static void RunTotalBeatsCalculator()
+        {
+            Console.WriteLine();
+            Console.WriteLine("--- Total Beats Calculator ---");
+            double bpm = ReadPositiveDouble("Enter BPM: ");
+            double durationMinutes = ReadPositiveDouble("Enter duration in minutes: ");
+            double totalBeats = bpm * durationMinutes;
+
+            Console.WriteLine($"Total beats for {durationMinutes:0.##} minute(s) at {bpm:0.##} BPM: {totalBeats:F2}");
         }
 
         // Section 2: Practice Session Tracker (placeholder)
