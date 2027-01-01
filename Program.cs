@@ -406,11 +406,102 @@
             return longestIndex;
         }
 
-        // Section 4: Basic Rhythm Library (placeholder)
+        // Section 4: Basic Rhythm Library
         static void ShowBasicRhythmLibrary()
         {
+            string[] rhythmNames =
+            {
+                "Basic Rock Beat",
+                "Double-Kick Rock Groove",
+                "Four-on-the-Floor Groove",
+                "Syncopated Pop Groove",
+                "Half-Time Groove"
+            };
+
+            string[] rhythmDescriptions =
+            {
+                "Standard 4/4 rock groove with eighth notes on hi-hat, snare on beats 2 and 4, and kick on beats 1 and 3.",
+                "Rock groove adding an extra eighth-note kick on the 'and' of beat 3 for forward drive.",
+                "Steady quarter-note kick on every beat, widely used in pop, dance, and disco.",
+                "Syncopated groove with off-beat kicks on the 'and' of beats 2 and 3.",
+                "Heavy half-time feel placing the snare backbeat on beat 3."
+            };
+
+            string[] hiHatPatterns =
+            {
+                "| x | x | x | x | x | x | x | x |",
+                "| x | x | x | x | x | x | x | x |",
+                "| x | x | x | x | x | x | x | x |",
+                "| x | x | x | x | x | x | x | x |",
+                "| x | x | x | x | x | x | x | x |"
+            };
+
+            string[] snarePatterns =
+            {
+                "| - | - | o | - | - | - | o | - |",
+                "| - | - | o | - | - | - | o | - |",
+                "| - | - | o | - | - | - | o | - |",
+                "| - | - | o | - | - | - | o | - |",
+                "| - | - | - | - | o | - | - | - |"
+            };
+
+            string[] kickPatterns =
+            {
+                "| o | - | - | - | o | - | - | - |",
+                "| o | - | - | - | o | o | - | - |",
+                "| o | - | o | - | o | - | o | - |",
+                "| o | - | - | o | - | o | - | - |",
+                "| o | - | - | - | - | - | o | - |"
+            };
+
+            bool inSubmenu = true;
+
+            while (inSubmenu)
+            {
+                Console.WriteLine();
+                Console.WriteLine("------------------------------------");
+                Console.WriteLine("        BASIC RHYTHM LIBRARY        ");
+                Console.WriteLine("------------------------------------");
+
+                for (int i = 0; i < rhythmNames.Length; i++)
+                {
+                    Console.WriteLine($"{i + 1}) {rhythmNames[i]}");
+                }
+
+                Console.WriteLine("0) Back to Main Menu");
+                Console.WriteLine("------------------------------------");
+
+                int choice = ReadIntInRange("Select a rhythm (0-5): ", 0, rhythmNames.Length);
+
+                if (choice == 0)
+                {
+                    inSubmenu = false;
+                }
+                else
+                {
+                    int index = choice - 1;
+                    DisplayRhythmGrid(
+                        rhythmNames[index],
+                        rhythmDescriptions[index],
+                        hiHatPatterns[index],
+                        snarePatterns[index],
+                        kickPatterns[index]);
+                }
+            }
+        }
+
+        // Displays a single drum groove using an aligned 4/4 eighth-note text grid.
+        static void DisplayRhythmGrid(string name, string description, string hiHat, string snare, string kick)
+        {
             Console.WriteLine();
-            Console.WriteLine("Basic Rhythm Library is not implemented yet.");
+            Console.WriteLine($"--- {name} ---");
+            Console.WriteLine(description);
+            Console.WriteLine();
+            Console.WriteLine("Count : | 1 | & | 2 | & | 3 | & | 4 | & |");
+            Console.WriteLine($"Hi-Hat: {hiHat}");
+            Console.WriteLine($"Snare : {snare}");
+            Console.WriteLine($"Kick  : {kick}");
+            Console.WriteLine("Legend: x = Hi-Hat hit, o = Snare/Kick hit, - = Rest");
         }
 
         // Section 5: Rudiment Library (placeholder)
