@@ -504,11 +504,78 @@
             Console.WriteLine("Legend: x = Hi-Hat hit, o = Snare/Kick hit, - = Rest");
         }
 
-        // Section 5: Rudiment Library (placeholder)
+        // Section 5: Rudiment Library
         static void ShowRudimentLibrary()
         {
+            string[] rudimentNames =
+            {
+                "Single Stroke Roll",
+                "Double Stroke Roll",
+                "Paradiddle",
+                "Double Paradiddle",
+                "Triple Paradiddle"
+            };
+
+            string[] rudimentStickings =
+            {
+                "R L R L R L R L",
+                "R R L L R R L L",
+                "R L R R  L R L L",
+                "R L R L R R  L R L R L L",
+                "R L R L R L R R  L R L R L R L L"
+            };
+
+            string[] rudimentExplanations =
+            {
+                "Alternates single hits between right and left hands. Builds even hand speed, timing, and control.",
+                "Plays two consecutive hits per hand. Develops rebound control and smooth rolling speed.",
+                "Combines two alternating strokes with a double stroke, switching the lead hand each grouping.",
+                "Plays four alternating strokes followed by a double stroke (six notes per grouping). Great for 6/8 and triplet feels.",
+                "Plays six alternating strokes followed by a double stroke (eight notes per grouping). Builds endurance and smooth hand switching."
+            };
+
+            bool inSubmenu = true;
+
+            while (inSubmenu)
+            {
+                Console.WriteLine();
+                Console.WriteLine("------------------------------------");
+                Console.WriteLine("          RUDIMENT LIBRARY          ");
+                Console.WriteLine("------------------------------------");
+
+                for (int i = 0; i < rudimentNames.Length; i++)
+                {
+                    Console.WriteLine($"{i + 1}) {rudimentNames[i]}");
+                }
+
+                Console.WriteLine("0) Back to Main Menu");
+                Console.WriteLine("------------------------------------");
+
+                int choice = ReadIntInRange("Select a rudiment (0-5): ", 0, rudimentNames.Length);
+
+                if (choice == 0)
+                {
+                    inSubmenu = false;
+                }
+                else
+                {
+                    int index = choice - 1;
+                    DisplayRudiment(
+                        rudimentNames[index],
+                        rudimentStickings[index],
+                        rudimentExplanations[index]);
+                }
+            }
+        }
+
+        // Displays a single rudiment's sticking pattern and explanation.
+        static void DisplayRudiment(string name, string sticking, string explanation)
+        {
             Console.WriteLine();
-            Console.WriteLine("Rudiment Library is not implemented yet.");
+            Console.WriteLine($"--- {name} ---");
+            Console.WriteLine($"Sticking   : {sticking}");
+            Console.WriteLine($"Explanation: {explanation}");
+            Console.WriteLine("Legend     : R = Right hand, L = Left hand");
         }
     }
 }

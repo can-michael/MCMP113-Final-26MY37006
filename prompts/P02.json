@@ -1,0 +1,23 @@
+{
+  "prompt_id": "P02",
+  "date": "2027-01-01",
+  "tool": "Antigravity (Gemini)",
+  "purpose": "Implement the remaining three core sections of the MCMP113 Drum Practice Assistant console application: Practice Statistics, Basic Rhythm Library, and Rudiment Library.",
+  "prompt": "Continue developing the existing MCMP113 Drum Practice Assistant project.\n\nRepository:\nhttps://github.com/can-michael/MCMP113-Final-26MY37006\n\nPreserve the existing code and Git history. Use beginner-level C# with .NET 10, arrays, loops, methods, switch, if/else and TryParse. Avoid LINQ, custom classes and unnecessary dependencies. All interface text must be in English.\n\nComplete exactly three meaningful commits today:\n\nCOMMIT 1: Implement practice statistics\n- Calculate the total number of recorded sessions.\n- Calculate total and average practice duration.\n- Display the shortest and longest sessions.\n- Process the existing arrays using loops.\n- Handle empty data safely.\n- Use methods with parameters and return values.\n\nCOMMIT 2: Implement basic rhythm library\n- Include five basic drum groove exercises.\n- Display each rhythm using a readable text grid showing hi-hat, snare and kick.\n- Allow users to select and view individual rhythms.\n- Validate all inputs.\n\nCOMMIT 3: Implement rudiment library\n- Include Single Stroke Roll, Double Stroke Roll,\n  Paradiddle, Double Paradiddle and Triple Paradiddle.\n- Display their R/L sticking patterns and short explanations.\n- Allow users to select and view individual rudiments.\n- Validate all inputs.\n\nBuild and test before each commit.\nVerify that all five main menu sections work.\nSave this exact prompt as the next available JSON record\nin prompts/, following the existing P01.json format.\nRecord only actual changes and tests.\n\nCommit and push all three changes to main.\nReport commit IDs, build results, tests and push status.\n\nDo not finalize the README or submission report yet.\nDo not rewrite Git history or modify commit dates.",
+  "response_summary": "Implemented Practice Statistics with loop-based helper methods (parameters and return values), Basic Rhythm Library with five 4/4 drum groove text grids, and Rudiment Library with five standard rudiments (R/L sticking patterns and short explanations) in Program.cs using beginner-level C# constructs. Built and tested each milestone, verified all five main menu sections end-to-end, recorded this prompt in prompts/P02.json, and committed and pushed three commits to main.",
+  "used_in": [
+    "Program.cs",
+    "prompts/P02.json"
+  ],
+  "changes_made": [
+    "Program.cs (Commit 1): Implemented ShowPracticeStatistics with safe empty-data handling and loop-based helper methods CalculateTotalDuration, CalculateAverageDuration, FindShortestSessionIndex, and FindLongestSessionIndex taking array and count parameters and returning computed values.",
+    "Program.cs (Commit 2): Implemented ShowBasicRhythmLibrary and DisplayRhythmGrid with five drum groove exercises (Basic Rock Beat, Double-Kick Rock Groove, Four-on-the-Floor Groove, Syncopated Pop Groove, Half-Time Groove) stored in parallel arrays, interactive submenu selection, validated input, and aligned 4/4 Hi-Hat/Snare/Kick text grids.",
+    "Program.cs (Commit 3): Implemented ShowRudimentLibrary and DisplayRudiment with five rudiments (Single Stroke Roll, Double Stroke Roll, Paradiddle, Double Paradiddle, Triple Paradiddle) stored in parallel arrays, interactive submenu selection, validated input, R/L sticking patterns, and short explanations.",
+    "prompts/P02.json: Recorded this AI disclosure entry."
+  ],
+  "tested": [
+    "Commit 1: Ran dotnet build (0 warnings, 0 errors) and tested Practice Statistics with empty data (safe empty message) and after recording three sessions (Warmup 10 min, Groove Study 35.5 min, Paradiddles 14.5 min -> total 3 sessions, 60.00 min total, 20.00 min average, Warmup shortest, Groove Study longest).",
+    "Commit 2: Ran dotnet build (0 warnings, 0 errors) and tested Basic Rhythm Library with invalid inputs (abc, -1, 6, empty line), viewing all five drum groove text grids (1-5), and returning to the main menu (0).",
+    "Commit 3: Ran dotnet build (0 warnings, 0 errors), tested Rudiment Library with invalid inputs (xyz, -2, 9, empty line) and viewing all five rudiments (1-5), and ran an end-to-end verification across all five main menu sections (Tempo Calculator, Practice Session Tracker, Practice Statistics, Basic Rhythm Library, Rudiment Library) and Exit (0)."
+  ]
+}
