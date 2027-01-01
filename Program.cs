@@ -323,11 +323,87 @@
             }
         }
 
-        // Section 3: Practice Statistics (placeholder)
+        // Section 3: Practice Statistics
         static void ShowPracticeStatistics()
         {
             Console.WriteLine();
-            Console.WriteLine("Practice Statistics is not implemented yet.");
+            Console.WriteLine("------------------------------------");
+            Console.WriteLine("         PRACTICE STATISTICS        ");
+            Console.WriteLine("------------------------------------");
+
+            if (sessionCount == 0)
+            {
+                Console.WriteLine("No practice sessions recorded yet. Record a session first to view statistics.");
+                return;
+            }
+
+            double totalDuration = CalculateTotalDuration(sessionDurations, sessionCount);
+            double averageDuration = CalculateAverageDuration(sessionDurations, sessionCount);
+            int shortestIndex = FindShortestSessionIndex(sessionDurations, sessionCount);
+            int longestIndex = FindLongestSessionIndex(sessionDurations, sessionCount);
+
+            Console.WriteLine($"Total recorded sessions : {sessionCount}");
+            Console.WriteLine($"Total practice duration : {totalDuration:F2} minute(s)");
+            Console.WriteLine($"Average session duration: {averageDuration:F2} minute(s)");
+            Console.WriteLine($"Shortest session        : {sessionExercises[shortestIndex]} ({sessionDurations[shortestIndex]:0.##} minute(s))");
+            Console.WriteLine($"Longest session         : {sessionExercises[longestIndex]} ({sessionDurations[longestIndex]:0.##} minute(s))");
+        }
+
+        // Calculates the total duration across recorded sessions using a loop.
+        static double CalculateTotalDuration(double[] durations, int count)
+        {
+            double total = 0;
+
+            for (int i = 0; i < count; i++)
+            {
+                total += durations[i];
+            }
+
+            return total;
+        }
+
+        // Calculates the average duration across recorded sessions.
+        static double CalculateAverageDuration(double[] durations, int count)
+        {
+            if (count <= 0)
+            {
+                return 0;
+            }
+
+            double total = CalculateTotalDuration(durations, count);
+            return total / count;
+        }
+
+        // Finds the array index of the shortest practice session.
+        static int FindShortestSessionIndex(double[] durations, int count)
+        {
+            int shortestIndex = 0;
+
+            for (int i = 1; i < count; i++)
+            {
+                if (durations[i] < durations[shortestIndex])
+                {
+                    shortestIndex = i;
+                }
+            }
+
+            return shortestIndex;
+        }
+
+        // Finds the array index of the longest practice session.
+        static int FindLongestSessionIndex(double[] durations, int count)
+        {
+            int longestIndex = 0;
+
+            for (int i = 1; i < count; i++)
+            {
+                if (durations[i] > durations[longestIndex])
+                {
+                    longestIndex = i;
+                }
+            }
+
+            return longestIndex;
         }
 
         // Section 4: Basic Rhythm Library (placeholder)
