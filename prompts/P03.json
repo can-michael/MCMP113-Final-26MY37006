@@ -1,0 +1,23 @@
+{
+  "prompt_id": "P03",
+  "date": "2027-01-02",
+  "tool": "Antigravity (Gemini)",
+  "purpose": "Audit and improve input validation and program reliability across all five sections, then add README.md usage documentation and AI disclosure record P03.json.",
+  "prompt": "Continue working on the existing MCMP113 Drum Practice Assistant project.\n\nRepository:\nhttps://github.com/can-michael/MCMP113-Final-26MY37006\n\nAll five main menu sections are already implemented.\nDo not rewrite the application or expand its scope.\n\nComplete exactly two meaningful commits today.\n\nCOMMIT 1: Improve input validation and program reliability\n- Review all existing methods and calculations.\n- Check invalid inputs, boundary values, empty arrays, division by zero, NaN and Infinity.\n- Verify all menus, rhythm grids and rudiment patterns.\n- Fix any discovered bugs.\n- Improve unclear variable names and comments where necessary.\n- Preserve beginner-level C# constructs.\n- Build and test all five sections.\n\nCOMMIT 2: Add project README and usage documentation\n- Create README.md in English.\n- Include the project title, purpose, student number\n  (26MY37006), complete menu tree, features,\n  .NET 10 requirements and clone/run instructions.\n- Explain that practice sessions are stored in memory.\n- Document AI usage accurately.\n- Save this exact prompt as P03.json in prompts/,\n  following the existing JSON format.\n\nBuild and test before committing.\nPush both commits to origin/main.\nVerify that the working tree is clean.\nReport commit IDs, test results and push status.\n\nDo not rewrite Git history, modify commit dates,\nor create the final submission PDF yet.",
+  "response_summary": "Audited Program.cs for input validation, boundary values, empty arrays, division by zero, NaN, Infinity, numeric overflow, comma-decimal parsing, and unexpected EOF handling; fixed discovered edge cases and refined variable names and comments while preserving beginner-level C# constructs; verified all five sections with dotnet build and automated CLI tests; created README.md with complete usage and AI disclosure documentation; recorded this prompt in prompts/P03.json; and pushed both commits to origin/main.",
+  "used_in": [
+    "Program.cs",
+    "README.md",
+    "prompts/P03.json"
+  ],
+  "changes_made": [
+    "Program.cs (Commit 1): Switched int.TryParse and double.TryParse to explicit NumberStyles.Integer / NumberStyles.Float with CultureInfo.InvariantCulture so comma decimals like '12,5' are rejected instead of parsed as thousands; added division-by-zero, overflow (double.IsFinite), and unexpected EOF guards in RunTempoSubdivisionConverter, RunBpmToMilliseconds, RunTotalBeatsCalculator, and RecordPracticeSession; added explicit duration bounds (0.1-1440 minutes) for recorded sessions; added null/empty/bounds guards to CalculateTotalDuration, CalculateAverageDuration, FindShortestSessionIndex, and FindLongestSessionIndex; and clarified variable names and comments.",
+    "README.md (Commit 2): Created English project documentation covering project title, purpose, student number (26MY37006), complete menu tree, features, in-memory storage explanation, .NET 10 requirements, clone/run instructions, and accurate AI usage disclosure.",
+    "prompts/P03.json (Commit 2): Recorded this AI disclosure entry."
+  ],
+  "tested": [
+    "Commit 1: Ran dotnet build (0 warnings, 0 errors) and tested Section 1 with NaN, Infinity, -Infinity, comma decimal (12,5), out-of-range BPM (9.99, 200.01), boundaries (10 half note, 200 sixteenth note), BPM to Milliseconds overflow (1e-320) and valid (120 -> 500.00 ms), and Total Beats Calculator overflow (1e308 * 1e308) and valid (120 * 2.5 -> 300.00).",
+    "Commit 1: Tested Sections 2-5 with empty data, invalid inputs (NaN, Infinity, 12,5, 0, 0.05, 1441, whitespace), boundary durations (0.1 and 1440 minutes), Practice Statistics calculation (3 sessions, 1460.00 total, 486.67 average, shortest 0.1, longest 1440), Basic Rhythm Library and Rudiment Library invalid/valid selections, and unexpected EOF cancellation in BPM to Milliseconds and Record Practice Session.",
+    "Commit 2: Validated prompts/P03.json as well-formed JSON and ran dotnet build (0 warnings, 0 errors) before committing and pushing both commits to origin/main."
+  ]
+}
