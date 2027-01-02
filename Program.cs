@@ -1,8 +1,10 @@
-﻿namespace Final
+﻿using System.Globalization;
+
+namespace Final
 {
     class Program
     {
-        // Fixed-capacity arrays to store recorded practice sessions.
+        // Fixed-capacity parallel arrays to store recorded practice sessions in memory.
         const int MaxSessions = 50;
         static string[] sessionExercises = new string[MaxSessions];
         static double[] sessionDurations = new double[MaxSessions];
@@ -15,9 +17,9 @@
             while (isRunning)
             {
                 DisplayMainMenu();
-                int choice = ReadIntInRange("Select an option (0-5): ", 0, 5);
+                int menuChoice = ReadIntInRange("Select an option (0-5): ", 0, 5);
 
-                switch (choice)
+                switch (menuChoice)
                 {
                     case 1:
                         RunTempoCalculator();
@@ -59,52 +61,59 @@
         }
 
         // Reads a validated integer within the given inclusive range.
-        static int ReadIntInRange(string prompt, int min, int max)
+        static int ReadIntInRange(string prompt, int minValue, int maxValue)
         {
             while (true)
             {
                 Console.Write(prompt);
                 string input = Console.ReadLine();
 
+                // Return the lower bound safely if standard input reaches EOF.
                 if (input == null)
                 {
-                    return min;
+                    return minValue;
                 }
 
-                int value;
-                if (int.TryParse(input.Trim(), out value) && value >= min && value <= max)
+                int parsedValue;
+                if (int.TryParse(input.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out parsedValue)
+                    && parsedValue >= minValue
+                    && parsedValue <= maxValue)
                 {
-                    return value;
+                    return parsedValue;
                 }
 
-                Console.WriteLine($"Invalid input. Please enter a whole number between {min} and {max}.");
+                Console.WriteLine($"Invalid input. Please enter a whole number between {minValue} and {maxValue}.");
             }
         }
 
-        // Reads a validated decimal number within the given inclusive range.
-        static double ReadDoubleInRange(string prompt, double min, double max)
+        // Reads a validated finite decimal number within the given inclusive range.
+        static double ReadDoubleInRange(string prompt, double minValue, double maxValue)
         {
             while (true)
             {
                 Console.Write(prompt);
                 string input = Console.ReadLine();
 
+                // Return NaN as a safe sentinel if standard input reaches EOF.
                 if (input == null)
                 {
-                    return min;
+                    return double.NaN;
                 }
 
-                double value;
-                if (double.TryParse(input.Trim(), out value) && double.IsFinite(value) && value >= min && value <= max)
+                double parsedValue;
+                if (double.TryParse(input.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out parsedValue)
+                    && double.IsFinite(parsedValue)
+                    && parsedValue >= minValue
+                    && parsedValue <= maxValue)
                 {
-                    return value;
+                    return parsedValue;
                 }
 
-                Console.WriteLine($"Invalid input. Please enter a number between {min} and {max}.");
+                Console.WriteLine($"Invalid input. Please enter a number between {minValue} and {maxValue} (use '.' for decimals).");
             }
         }
 
-        // Reads a validated positive decimal number.
+        // Reads a validated positive finite decimal number (returns 0 only on EOF).
         static double ReadPositiveDouble(string prompt)
         {
             while (true)
@@ -112,22 +121,25 @@
                 Console.Write(prompt);
                 string input = Console.ReadLine();
 
+                // Return 0 as a safe sentinel if standard input reaches EOF.
                 if (input == null)
                 {
                     return 0;
                 }
 
-                double value;
-                if (double.TryParse(input.Trim(), out value) && double.IsFinite(value) && value > 0)
+                double parsedValue;
+                if (double.TryParse(input.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out parsedValue)
+                    && double.IsFinite(parsedValue)
+                    && parsedValue > 0)
                 {
-                    return value;
+                    return parsedValue;
                 }
 
-                Console.WriteLine("Invalid input. Please enter a number greater than 0.");
+                Console.WriteLine("Invalid input. Please enter a positive number greater than 0 (use '.' for decimals).");
             }
         }
 
-        // Reads a non-empty text string from the user.
+        // Reads a non-empty text string from the user (returns empty string only on EOF).
         static string ReadNonEmptyString(string prompt)
         {
             while (true)
@@ -140,10 +152,10 @@
                     return "";
                 }
 
-                string trimmed = input.Trim();
-                if (trimmed.Length > 0)
+                string trimmedInput = input.Trim();
+                if (trimmedInput.Length > 0)
                 {
-                    return trimmed;
+                    return trimmedInput;
                 }
 
                 Console.WriteLine("Invalid input. Value cannot be empty.");
@@ -153,9 +165,9 @@
         // Section 1: Tempo Calculator
         static void RunTempoCalculator()
         {
-            bool inSubmenu = true;
+            bool isInSubmenu = true;
 
-            while (inSubmenu)
+            while (isInSubmenu)
             {
                 Console.WriteLine();
                 Console.WriteLine("------------------------------------");
@@ -167,9 +179,9 @@
                 Console.WriteLine("0) Back to Main Menu");
                 Console.WriteLine("------------------------------------");
 
-                int choice = ReadIntInRange("Select an option (0-3): ", 0, 3);
+                int submenuChoice = ReadIntInRange("Select an option (0-3): ", 0, 3);
 
-                switch (choice)
+                switch (submenuChoice)
                 {
                     case 1:
                         RunTempoSubdivisionConverter();
@@ -181,7 +193,7 @@
                         RunTotalBeatsCalculator();
                         break;
                     case 0:
-                        inSubmenu = false;
+                        isInSubmenu = false;
                         break;
                 }
             }
@@ -205,6 +217,11 @@
             Console.WriteLine();
             Console.WriteLine("--- Tempo Subdivision Converter ---");
             double inputBpm = ReadDoubleInRange("Enter BPM (10-200): ", 10, 200);
+            if (!double.IsFinite(inputBpm))
+            {
+                Console.WriteLine("Calculation cancelled: no BPM entered.");
+                return;
+            }
 
             Console.WriteLine("Select reference note value:");
             for (int i = 0; i < noteNames.Length; i++)
@@ -214,9 +231,17 @@
 
             int noteChoice = ReadIntInRange("Reference note (1-5): ", 1, noteNames.Length);
             int selectedIndex = noteChoice - 1;
+            double selectedMultiplier = noteMultipliers[selectedIndex];
+
+            // Guard against division by zero.
+            if (selectedMultiplier <= 0)
+            {
+                Console.WriteLine("Calculation error: invalid note multiplier.");
+                return;
+            }
 
             // Convert the input tempo to the equivalent quarter-note BPM first.
-            double quarterNoteBpm = inputBpm / noteMultipliers[selectedIndex];
+            double quarterNoteBpm = inputBpm / selectedMultiplier;
 
             Console.WriteLine();
             Console.WriteLine($"Equivalent tempos for {inputBpm:0.##} BPM ({noteNames[selectedIndex]}):");
@@ -233,7 +258,22 @@
             Console.WriteLine();
             Console.WriteLine("--- BPM to Milliseconds ---");
             double bpm = ReadPositiveDouble("Enter BPM: ");
+
+            // Guard against division by zero if input stream ends unexpectedly.
+            if (bpm <= 0)
+            {
+                Console.WriteLine("Calculation cancelled: BPM must be greater than 0.");
+                return;
+            }
+
             double milliseconds = 60000.0 / bpm;
+
+            // Guard against numeric overflow to Infinity or NaN.
+            if (!double.IsFinite(milliseconds))
+            {
+                Console.WriteLine("Calculation error: BPM value is too small and caused an overflow.");
+                return;
+            }
 
             Console.WriteLine($"At {bpm:0.##} BPM, one beat is {milliseconds:F2} ms.");
         }
@@ -244,8 +284,27 @@
             Console.WriteLine();
             Console.WriteLine("--- Total Beats Calculator ---");
             double bpm = ReadPositiveDouble("Enter BPM: ");
+            if (bpm <= 0)
+            {
+                Console.WriteLine("Calculation cancelled: BPM must be greater than 0.");
+                return;
+            }
+
             double durationMinutes = ReadPositiveDouble("Enter duration in minutes: ");
+            if (durationMinutes <= 0)
+            {
+                Console.WriteLine("Calculation cancelled: duration must be greater than 0.");
+                return;
+            }
+
             double totalBeats = bpm * durationMinutes;
+
+            // Guard against numeric overflow to Infinity or NaN.
+            if (!double.IsFinite(totalBeats))
+            {
+                Console.WriteLine("Calculation error: result is too large to display.");
+                return;
+            }
 
             Console.WriteLine($"Total beats for {durationMinutes:0.##} minute(s) at {bpm:0.##} BPM: {totalBeats:F2}");
         }
@@ -253,9 +312,9 @@
         // Section 2: Practice Session Tracker
         static void RunPracticeSessionTracker()
         {
-            bool inSubmenu = true;
+            bool isInSubmenu = true;
 
-            while (inSubmenu)
+            while (isInSubmenu)
             {
                 Console.WriteLine();
                 Console.WriteLine("------------------------------------");
@@ -266,9 +325,9 @@
                 Console.WriteLine("0) Back to Main Menu");
                 Console.WriteLine("------------------------------------");
 
-                int choice = ReadIntInRange("Select an option (0-2): ", 0, 2);
+                int submenuChoice = ReadIntInRange("Select an option (0-2): ", 0, 2);
 
-                switch (choice)
+                switch (submenuChoice)
                 {
                     case 1:
                         RecordPracticeSession();
@@ -277,13 +336,13 @@
                         DisplayRecordedSessions();
                         break;
                     case 0:
-                        inSubmenu = false;
+                        isInSubmenu = false;
                         break;
                 }
             }
         }
 
-        // Records a single practice session into the session arrays.
+        // Records a single practice session into the parallel arrays.
         static void RecordPracticeSession()
         {
             Console.WriteLine();
@@ -296,7 +355,18 @@
             }
 
             string exerciseName = ReadNonEmptyString("Enter exercise name: ");
-            double durationMinutes = ReadPositiveDouble("Enter practice duration in minutes: ");
+            if (exerciseName.Length == 0)
+            {
+                Console.WriteLine("Recording cancelled: exercise name cannot be empty.");
+                return;
+            }
+
+            double durationMinutes = ReadDoubleInRange("Enter practice duration in minutes (0.1-1440): ", 0.1, 1440);
+            if (!double.IsFinite(durationMinutes) || durationMinutes <= 0)
+            {
+                Console.WriteLine("Recording cancelled: duration must be greater than 0.");
+                return;
+            }
 
             sessionExercises[sessionCount] = exerciseName;
             sessionDurations[sessionCount] = durationMinutes;
@@ -342,6 +412,12 @@
             int shortestIndex = FindShortestSessionIndex(sessionDurations, sessionCount);
             int longestIndex = FindLongestSessionIndex(sessionDurations, sessionCount);
 
+            if (shortestIndex < 0 || longestIndex < 0 || !double.IsFinite(totalDuration) || !double.IsFinite(averageDuration))
+            {
+                Console.WriteLine("Unable to calculate statistics from the recorded data.");
+                return;
+            }
+
             Console.WriteLine($"Total recorded sessions : {sessionCount}");
             Console.WriteLine($"Total practice duration : {totalDuration:F2} minute(s)");
             Console.WriteLine($"Average session duration: {averageDuration:F2} minute(s)");
@@ -352,34 +428,47 @@
         // Calculates the total duration across recorded sessions using a loop.
         static double CalculateTotalDuration(double[] durations, int count)
         {
-            double total = 0;
-
-            for (int i = 0; i < count; i++)
+            if (durations == null || count <= 0)
             {
-                total += durations[i];
+                return 0;
             }
 
-            return total;
+            int safeCount = count > durations.Length ? durations.Length : count;
+            double totalDuration = 0;
+
+            for (int i = 0; i < safeCount; i++)
+            {
+                totalDuration += durations[i];
+            }
+
+            return totalDuration;
         }
 
         // Calculates the average duration across recorded sessions.
         static double CalculateAverageDuration(double[] durations, int count)
         {
-            if (count <= 0)
+            if (durations == null || count <= 0)
             {
                 return 0;
             }
 
-            double total = CalculateTotalDuration(durations, count);
-            return total / count;
+            int safeCount = count > durations.Length ? durations.Length : count;
+            double totalDuration = CalculateTotalDuration(durations, safeCount);
+            return totalDuration / safeCount;
         }
 
-        // Finds the array index of the shortest practice session.
+        // Finds the array index of the shortest practice session (returns -1 if empty).
         static int FindShortestSessionIndex(double[] durations, int count)
         {
+            if (durations == null || count <= 0)
+            {
+                return -1;
+            }
+
+            int safeCount = count > durations.Length ? durations.Length : count;
             int shortestIndex = 0;
 
-            for (int i = 1; i < count; i++)
+            for (int i = 1; i < safeCount; i++)
             {
                 if (durations[i] < durations[shortestIndex])
                 {
@@ -390,12 +479,18 @@
             return shortestIndex;
         }
 
-        // Finds the array index of the longest practice session.
+        // Finds the array index of the longest practice session (returns -1 if empty).
         static int FindLongestSessionIndex(double[] durations, int count)
         {
+            if (durations == null || count <= 0)
+            {
+                return -1;
+            }
+
+            int safeCount = count > durations.Length ? durations.Length : count;
             int longestIndex = 0;
 
-            for (int i = 1; i < count; i++)
+            for (int i = 1; i < safeCount; i++)
             {
                 if (durations[i] > durations[longestIndex])
                 {
@@ -454,9 +549,9 @@
                 "| o | - | - | - | - | - | o | - |"
             };
 
-            bool inSubmenu = true;
+            bool isInSubmenu = true;
 
-            while (inSubmenu)
+            while (isInSubmenu)
             {
                 Console.WriteLine();
                 Console.WriteLine("------------------------------------");
@@ -471,36 +566,36 @@
                 Console.WriteLine("0) Back to Main Menu");
                 Console.WriteLine("------------------------------------");
 
-                int choice = ReadIntInRange("Select a rhythm (0-5): ", 0, rhythmNames.Length);
+                int rhythmChoice = ReadIntInRange("Select a rhythm (0-5): ", 0, rhythmNames.Length);
 
-                if (choice == 0)
+                if (rhythmChoice == 0)
                 {
-                    inSubmenu = false;
+                    isInSubmenu = false;
                 }
                 else
                 {
-                    int index = choice - 1;
+                    int selectedIndex = rhythmChoice - 1;
                     DisplayRhythmGrid(
-                        rhythmNames[index],
-                        rhythmDescriptions[index],
-                        hiHatPatterns[index],
-                        snarePatterns[index],
-                        kickPatterns[index]);
+                        rhythmNames[selectedIndex],
+                        rhythmDescriptions[selectedIndex],
+                        hiHatPatterns[selectedIndex],
+                        snarePatterns[selectedIndex],
+                        kickPatterns[selectedIndex]);
                 }
             }
         }
 
         // Displays a single drum groove using an aligned 4/4 eighth-note text grid.
-        static void DisplayRhythmGrid(string name, string description, string hiHat, string snare, string kick)
+        static void DisplayRhythmGrid(string rhythmName, string description, string hiHatPattern, string snarePattern, string kickPattern)
         {
             Console.WriteLine();
-            Console.WriteLine($"--- {name} ---");
+            Console.WriteLine($"--- {rhythmName} ---");
             Console.WriteLine(description);
             Console.WriteLine();
             Console.WriteLine("Count : | 1 | & | 2 | & | 3 | & | 4 | & |");
-            Console.WriteLine($"Hi-Hat: {hiHat}");
-            Console.WriteLine($"Snare : {snare}");
-            Console.WriteLine($"Kick  : {kick}");
+            Console.WriteLine($"Hi-Hat: {hiHatPattern}");
+            Console.WriteLine($"Snare : {snarePattern}");
+            Console.WriteLine($"Kick  : {kickPattern}");
             Console.WriteLine("Legend: x = Hi-Hat hit, o = Snare/Kick hit, - = Rest");
         }
 
@@ -534,9 +629,9 @@
                 "Plays six alternating strokes followed by a double stroke (eight notes per grouping). Builds endurance and smooth hand switching."
             };
 
-            bool inSubmenu = true;
+            bool isInSubmenu = true;
 
-            while (inSubmenu)
+            while (isInSubmenu)
             {
                 Console.WriteLine();
                 Console.WriteLine("------------------------------------");
@@ -551,29 +646,29 @@
                 Console.WriteLine("0) Back to Main Menu");
                 Console.WriteLine("------------------------------------");
 
-                int choice = ReadIntInRange("Select a rudiment (0-5): ", 0, rudimentNames.Length);
+                int rudimentChoice = ReadIntInRange("Select a rudiment (0-5): ", 0, rudimentNames.Length);
 
-                if (choice == 0)
+                if (rudimentChoice == 0)
                 {
-                    inSubmenu = false;
+                    isInSubmenu = false;
                 }
                 else
                 {
-                    int index = choice - 1;
+                    int selectedIndex = rudimentChoice - 1;
                     DisplayRudiment(
-                        rudimentNames[index],
-                        rudimentStickings[index],
-                        rudimentExplanations[index]);
+                        rudimentNames[selectedIndex],
+                        rudimentStickings[selectedIndex],
+                        rudimentExplanations[selectedIndex]);
                 }
             }
         }
 
         // Displays a single rudiment's sticking pattern and explanation.
-        static void DisplayRudiment(string name, string sticking, string explanation)
+        static void DisplayRudiment(string rudimentName, string stickingPattern, string explanation)
         {
             Console.WriteLine();
-            Console.WriteLine($"--- {name} ---");
-            Console.WriteLine($"Sticking   : {sticking}");
+            Console.WriteLine($"--- {rudimentName} ---");
+            Console.WriteLine($"Sticking   : {stickingPattern}");
             Console.WriteLine($"Explanation: {explanation}");
             Console.WriteLine("Legend     : R = Right hand, L = Left hand");
         }
